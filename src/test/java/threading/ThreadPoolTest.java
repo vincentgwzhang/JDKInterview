@@ -11,6 +11,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ThreadPoolTest {
 
+    /**
+     * 学习点：ThreadPoolExecutor 通过核心线程、工作队列和拒绝策略管理任务执行。
+     */
     @Test
     void threadPoolExecutorRunsTasks() throws Exception {
         AtomicInteger counter = new AtomicInteger();
@@ -30,6 +33,9 @@ class ThreadPoolTest {
         }
     }
 
+    /**
+     * 学习点：当线程池和队列都无法接收新任务时，会触发 RejectedExecutionHandler。
+     */
     @Test
     void rejectedExecutionWhenQueueFull() throws Exception {
         CountDownLatch workerStarted = new CountDownLatch(1);

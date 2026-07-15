@@ -27,11 +27,11 @@ class StreamEnhancementsTest {
      */
     @Test
     void dropWhileSkipsPrefix() {
-        List<Integer> nums = List.of(1, 3, 5, 2, 4);
+        List<Integer> nums = List.of(1, 3, 5, 2, 4, 7);
         List<Integer> rest = nums.stream()
                 .dropWhile(n -> n % 2 == 1)
                 .collect(Collectors.toList());
-        assertEquals(List.of(2, 4), rest);
+        assertEquals(List.of(2, 4, 7), rest);
     }
 
     @Test

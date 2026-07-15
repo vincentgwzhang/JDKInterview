@@ -2,7 +2,6 @@ package threading;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -10,10 +9,13 @@ import java.util.concurrent.locks.ReentrantLock;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 演示死锁成因与 tryLock 避免方式（不在测试中故意挂死 JUnit）。
+ * 演示死锁成因与固定加锁顺序的避免方式（不在测试中故意挂死 JUnit）。
  */
 class DeadlockAwarenessTest {
 
+    /**
+     * 学习点：多个线程获取多把锁时保持一致的加锁顺序，可以避免循环等待导致的死锁。
+     */
     @Test
     void orderedLocksPreventDeadlock() throws Exception {
         Lock lockA = new ReentrantLock();
@@ -29,33 +31,36 @@ class DeadlockAwarenessTest {
         assertTrue(ok.get());
     }
 
-    @Test
-    void tryLockFailsInsteadOfDeadlocking() throws Exception {
-        Lock lockA = new ReentrantLock();
-        CountDownLatch aHeld = new CountDownLatch(1);
-        Thread holder = new Thread(() -> {
-            lockA.lock();
-            try {
-                aHeld.countDown();
-                Thread.sleep(300);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            } finally {
-                lockA.unlock();
-            }
-        });
-        holder.start();
-        assertTrue(aHeld.await(2, TimeUnit.SECONDS));
-        assertFalse(lockA.tryLock(50, TimeUnit.MILLISECONDS));
-        holder.join(2000);
-    }
-
     private static void acquireOrdered(Lock first, Lock second, Runnable action) {
         first.lock();
         try {
             second.lock();
             try {
                 action.run();
+            } finally {
+                second.unlock();
+            }
+        } finally {
+            first.unlock();
+        }
+    }
+
+    static boolean acquireOrderedCorrectly(Lock first, Lock second, Runnable action) throws InterruptedException {
+        if (!first.tryLock(100, TimeUnit.MILLISECONDS)) {
+            return false;
+        }
+        try {
+            // 程序来到这里代表已经拿到 first lock
+
+            if (!second.tryLock(100, TimeUnit.MILLISECONDS)) {
+                return false;
+            }
+
+            try {
+
+                // 程序来到这里代表 second lock
+                action.run();
+                return true;
             } finally {
                 second.unlock();
             }

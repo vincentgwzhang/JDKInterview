@@ -30,6 +30,9 @@ class SynchronizedAndVolatileTest {
         }
     }
 
+    /**
+     * 学习点：synchronized 同时提供互斥和可见性，能保证复合操作 count++ 的原子性。
+     */
     @Test
     void synchronizedMakesIncrementAtomic() throws Exception {
         Counter counter = new Counter();
@@ -57,6 +60,9 @@ class SynchronizedAndVolatileTest {
         assertEquals(threads * perThread, counter.getCount());
     }
 
+    /**
+     * 学习点：volatile 保证变量写入对其他线程可见，适合做简单的停止标志。
+     */
     @Test
     void volatilePublishesFlag() throws Exception {
         Counter counter = new Counter();

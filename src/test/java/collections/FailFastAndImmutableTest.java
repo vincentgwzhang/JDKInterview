@@ -35,6 +35,7 @@ class FailFastAndImmutableTest {
         List<String> view = List.copyOf(backing);
         backing.add("b");
         assertEquals(1, view.size());
+        assertEquals(2, backing.size());
         assertEquals(List.of("a"), view);
     }
 
