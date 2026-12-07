@@ -1,4 +1,4 @@
-package threading;
+package threading.atomic;
 
 import org.junit.jupiter.api.Test;
 
@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicStampedReference;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class AtomicCasTest {
+class AtomicOperationsTest {
 
     /**
      * 学习点：AtomicInteger 基于 CAS 实现无锁线程安全递增，适合高并发计数。

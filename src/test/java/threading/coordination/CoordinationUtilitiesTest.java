@@ -1,4 +1,4 @@
-package threading;
+package threading.coordination;
 
 import org.junit.jupiter.api.Test;
 
@@ -11,7 +11,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class AqsUtilitiesTest {
+class CoordinationUtilitiesTest {
 
     /**
      * 学习点：CountDownLatch 用于等待一组线程完成，一次性倒计数到 0 后 await() 放行。
@@ -52,7 +52,7 @@ class AqsUtilitiesTest {
                         allPassed.countDown();
                     }
                 } catch (InterruptedException | BrokenBarrierException
-                         | java.util.concurrent.TimeoutException e) {
+                        | java.util.concurrent.TimeoutException e) {
                     Thread.currentThread().interrupt();
                 }
             }).start();

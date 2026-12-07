@@ -1,4 +1,4 @@
-package threading;
+package threading.locks;
 
 import org.junit.jupiter.api.Test;
 
@@ -9,7 +9,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class WaitNotifyTest {
+class MonitorCoordinationTest {
 
     static class BoundedBuffer {
         private final Queue<Integer> queue = new LinkedList<>();

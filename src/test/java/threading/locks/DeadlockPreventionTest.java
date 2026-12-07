@@ -1,4 +1,4 @@
-package threading;
+package threading.locks;
 
 import org.junit.jupiter.api.Test;
 
@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * 演示死锁成因与固定加锁顺序的避免方式（不在测试中故意挂死 JUnit）。
  */
-class DeadlockAwarenessTest {
+class DeadlockPreventionTest {
 
     /**
      * 学习点：多个线程获取多把锁时保持一致的加锁顺序，可以避免循环等待导致的死锁。

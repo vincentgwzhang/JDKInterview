@@ -1,4 +1,4 @@
-package threading;
+package threading.basics;
 
 import org.junit.jupiter.api.Test;
 
@@ -8,7 +8,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class ThreadBasicsTest {
+class ThreadLifecycleTest {
 
     /**
      * 学习点：Thread.start() 会创建新线程执行任务，线程状态会从 NEW 走到 TERMINATED。

@@ -1,4 +1,4 @@
-package threading;
+package threading.basics;
 
 import org.junit.jupiter.api.Test;
 
@@ -8,7 +8,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class VirtualThreadContrastTest {
+class VirtualThreadTest {
 
     /**
      * 学习点：Thread.startVirtualThread() 创建的是虚拟线程，可通过 isVirtual() 识别。

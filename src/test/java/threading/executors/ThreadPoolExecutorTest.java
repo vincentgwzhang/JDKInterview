@@ -1,4 +1,4 @@
-package threading;
+package threading.executors;
 
 import org.junit.jupiter.api.Test;
 
@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class ThreadPoolTest {
+class ThreadPoolExecutorTest {
 
     /**
      * 学习点：ThreadPoolExecutor 通过核心线程、工作队列和拒绝策略管理任务执行。

@@ -1,4 +1,4 @@
-package threading;
+package threading.executors;
 
 import org.junit.jupiter.api.Test;
 

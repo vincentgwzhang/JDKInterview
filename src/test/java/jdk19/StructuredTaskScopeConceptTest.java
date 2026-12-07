@@ -4,8 +4,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.StructuredTaskScope;
-import java.util.concurrent.StructuredTaskScope.FailedException;
 import java.util.concurrent.StructuredTaskScope.Joiner;
 import java.util.concurrent.StructuredTaskScope.Subtask;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 3. 可以把它理解成并发版 try-with-resources：
  *    try 代码块定义了子任务的生命周期边界。
  *
- * 4. 当前 API 里的 5 个常见 Joiner 策略：
+ * 4. 当前 API 里的 4 个常见 Joiner 策略：
  *
  *    - allSuccessfulOrThrow()
  *      所有子任务都成功才算成功；join() 返回 List<T>。
@@ -44,12 +44,6 @@ import static org.junit.jupiter.api.Assertions.*;
  *      结果必须靠你提前保存的 Subtask<T>，然后调用 subtask.get() 取。
  *      适合“我要按 user/order/coupon 这种业务字段分别取结果”的场景。
  *
- *    - awaitAll()
- *      等所有子任务结束，不管成功还是失败；join() 返回 null。
- *      成功值、异常、状态都必须靠每个 Subtask 自己取：
- *      subtask.state() / subtask.get() / subtask.exception()。
- *      StructuredTaskScope.open() 不传 Joiner 时，默认就是类似 awaitAll() 的语义。
- *
  *    - allUntil(predicate)
  *      每个子任务完成时都交给 predicate 判断，满足条件就停止等待；join() 返回 List<Subtask<T>>。
  *      因为它可能在部分成功、部分失败、部分未完成时停止，所以返回的是 Subtask 列表，
@@ -59,7 +53,7 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  *    - join() 返回 List<T>：allSuccessfulOrThrow()
  *    - join() 返回 T：anySuccessfulOrThrow()
- *    - join() 返回 null，靠保存的 Subtask 取值：awaitAllSuccessfulOrThrow()、awaitAll()、open() 默认策略
+ *    - join() 返回 null，靠保存的 Subtask 取值：awaitAllSuccessfulOrThrow()
  *    - join() 返回 List<Subtask<T>>：allUntil(predicate)
  */
 class StructuredTaskScopeConceptTest {
@@ -69,7 +63,7 @@ class StructuredTaskScopeConceptTest {
      *
      * 1. 适合“多个子任务都必须成功，并且我想直接拿到所有结果”的场景。
      * 2. 所有子任务都成功：scope.join() 返回 List<T>。
-     * 3. 任一子任务失败：scope.join() 抛 FailedException。
+     * 3. 任一子任务失败：scope.join() 抛 ExecutionException。
      * 4. 返回的 List 表示所有成功结果，但面试时不要依赖它表达业务字段含义；
      *    如果要区分 user/order/coupon，更清楚的方式是保存各自的 Subtask 引用。
      */
@@ -94,7 +88,7 @@ class StructuredTaskScopeConceptTest {
      *    例如请求多个镜像服务、多个缓存源、多个副本，谁先成功用谁。
      *
      * 2. 至少一个子任务成功：scope.join() 返回某一个成功结果。
-     * 3. 所有子任务都失败：scope.join() 才抛 FailedException。
+     * 3. 所有子任务都失败：scope.join() 才抛 ExecutionException。
      * 4. 这个策略表达的是“竞速成功”，不是“收集所有成功结果”。
      */
     @Test
@@ -116,11 +110,11 @@ class StructuredTaskScopeConceptTest {
      * 2. 和 allSuccessfulOrThrow() 的区别：
      *    - allSuccessfulOrThrow()：join() 返回 List<T>。
      *    - awaitAllSuccessfulOrThrow()：join() 返回 null，结果从 Subtask.get() 取。
-     * 3. 任一子任务失败时，join() 抛 FailedException。
+     * 3. 任一子任务失败时，join() 抛 ExecutionException。
      */
     @Test
     void awaitAllSuccessfulJoinerWaitsAndResultsComeFromSubtasks() throws Exception {
-        try (var scope = StructuredTaskScope.<String, Void>open(Joiner.awaitAllSuccessfulOrThrow())) {
+        try (var scope = StructuredTaskScope.open(Joiner.<String>awaitAllSuccessfulOrThrow())) {
             Subtask<String> user = scope.fork(() -> loadUser());
             Subtask<String> order = scope.fork(() -> loadOrder());
             Subtask<String> coupon = scope.fork(() -> loadCoupon());
@@ -132,21 +126,23 @@ class StructuredTaskScopeConceptTest {
     }
 
     /*
-     * Joiner.awaitAll() 知识点：
+     * 用 Joiner.allUntil(task -> false) 表达“等待全部”：
      *
      * 1. 适合“无论成功失败，我都要等所有已经 fork 的子任务结束，然后自己检查状态”的场景。
-     * 2. 子任务失败时，join() 不会自动抛 FailedException。
+     * 2. predicate 永远返回 false，不会提前取消；子任务失败时 join() 也不会自动抛异常。
      * 3. join() 后通过 subtask.state()/get()/exception() 自己判断 SUCCESS 或 FAILED。
      * 4. 这适合部分成功、错误汇总、降级返回等场景。
      */
     @Test
     void awaitAllJoinerLetsCallerInspectSuccessAndFailure() throws Exception {
-        try (var scope = StructuredTaskScope.<String, Void>open(Joiner.awaitAll())) {
+        var awaitAll = Joiner.<String>allUntil(task -> false);
+        try (var scope = StructuredTaskScope.open(awaitAll)) {
             Subtask<String> user = scope.fork(() -> loadUser());
             Subtask<String> order = scope.fork(() -> loadOrderWithFailure());
 
-            assertNull(scope.join());
+            List<Subtask<String>> completed = scope.join();
 
+            assertEquals(2, completed.size());
             assertEquals(SUCCESS, user.state());
             assertEquals("user", user.get());
             assertEquals(FAILED, order.state());
@@ -190,19 +186,19 @@ class StructuredTaskScopeConceptTest {
      * 子任务失败场景：
      *
      * 如果 loadOrder() 抛异常，这个异常不会“悄悄丢在子线程里”。
-     * scope.join() 会把失败统一传播给父任务。
+     * scope.join() 会通过 ExecutionException 把失败统一传播给父任务。
      *
      * 这就是结构化并发比手写 Future 更清晰的地方：
      * 父作用域知道哪一组子任务属于自己，也知道它们是否整体成功。
      */
     @Test
     void failedSubtaskIsReportedByScopeJoin() {
-        try (var scope = StructuredTaskScope.<String, Void>open(Joiner.awaitAllSuccessfulOrThrow())) {
+        try (var scope = StructuredTaskScope.open(Joiner.<String>awaitAllSuccessfulOrThrow())) {
             scope.fork(() -> loadUser());
             Subtask<String> order = scope.fork(() -> loadOrderWithFailure());
             scope.fork(() -> loadCoupon());
 
-            FailedException failed = assertThrows(FailedException.class, scope::join);
+            ExecutionException failed = assertThrows(ExecutionException.class, scope::join);
 
             assertEquals(FAILED, order.state());
             assertInstanceOf(IllegalStateException.class, order.exception());

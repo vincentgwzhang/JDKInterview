@@ -1,4 +1,4 @@
-package threading;
+package threading.locks;
 
 import org.junit.jupiter.api.Test;
 
@@ -9,7 +9,7 @@ import java.util.concurrent.locks.ReentrantLock;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class LockAndConditionTest {
+class ExplicitLockTest {
 
     static class OneSlotBuffer {
         private final ReentrantLock lock = new ReentrantLock();

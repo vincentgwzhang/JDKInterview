@@ -1,4 +1,4 @@
-package threading;
+package threading.memory;
 
 import org.junit.jupiter.api.Test;
 
@@ -7,7 +7,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class SynchronizedAndVolatileTest {
+class MemoryVisibilityTest {
 
     static class Counter {
         private int count;
