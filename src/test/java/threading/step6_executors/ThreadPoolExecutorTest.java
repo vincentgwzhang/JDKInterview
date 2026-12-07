@@ -4,16 +4,21 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.*;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Future;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.SynchronousQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ThreadPoolExecutorTest {
 
-    /**
-     * 学习点：ThreadPoolExecutor 通过核心线程、工作队列和拒绝策略管理任务执行。
-     */
     @Test
     void threadPoolExecutorRunsTasks() throws Exception {
         AtomicInteger counter = new AtomicInteger();
@@ -33,9 +38,6 @@ class ThreadPoolExecutorTest {
         }
     }
 
-    /**
-     * 学习点：当线程池和队列都无法接收新任务时，会触发 RejectedExecutionHandler。
-     */
     @Test
     void rejectedExecutionWhenQueueFull() throws Exception {
         CountDownLatch workerStarted = new CountDownLatch(1);
@@ -47,7 +49,7 @@ class ThreadPoolExecutorTest {
             try {
                 pool.execute(() -> {
                     workerStarted.countDown();
-                    awaitQuietly(releaseWorker);
+                    awaitWorkerRelease(releaseWorker);
                 });
                 assertTrue(workerStarted.await(2, TimeUnit.SECONDS));
                 assertThrows(RejectedExecutionException.class,
@@ -60,7 +62,7 @@ class ThreadPoolExecutorTest {
         }
     }
 
-    private static void awaitQuietly(CountDownLatch latch) {
+    private static void awaitWorkerRelease(CountDownLatch latch) {
         try {
             latch.await(5, TimeUnit.SECONDS);
         } catch (InterruptedException e) {

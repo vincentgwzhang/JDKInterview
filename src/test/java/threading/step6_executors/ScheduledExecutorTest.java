@@ -24,7 +24,7 @@ class ScheduledExecutorTest {
      * 单线程 scheduler 中，到期只代表任务具备执行资格；前一个任务未结束时，后一个任务仍需排队。
      */
     @Test
-    void level1SchedulesOneTaskAfterDelay() throws Exception {
+    void schedulesOneTaskAfterDelay() throws Exception {
         ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
         CountDownLatch firstStarted = new CountDownLatch(1);
         CountDownLatch releaseFirst = new CountDownLatch(1);
@@ -32,11 +32,11 @@ class ScheduledExecutorTest {
         try {
             scheduler.execute(() -> {
                 firstStarted.countDown();
-                awaitIgnoringInterrupt(releaseFirst);
+                awaitLatch(releaseFirst);
             });
             assertTrue(firstStarted.await(1, TimeUnit.SECONDS));
             scheduler.schedule(secondRan::countDown, 10, TimeUnit.MILLISECONDS);
-            assertTrue(secondRan.getCount() == 1, "第一项任务占用唯一工作线程");
+            assertEquals(1, secondRan.getCount(), "第一项任务占用唯一工作线程");
             releaseFirst.countDown();
             assertTrue(secondRan.await(1, TimeUnit.SECONDS));
         } finally {
@@ -46,16 +46,16 @@ class ScheduledExecutorTest {
     }
 
     /**
-     * Level 2 —— 固定频率调度：理解 scheduleAtFixedRate 按“计划开始时间”计算周期，
+     * scheduleAtFixedRate 按“计划开始时间”计算周期，
      * 适合心跳、采样等希望维持频率的任务；同一个周期任务不会并发执行自身。
      */
     @Test
-    void level2RunsPeriodicTaskAtFixedRate() throws Exception {
+    void runsPeriodicTaskAtFixedRate() throws Exception {
         ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
         AtomicInteger executions = new AtomicInteger();
         CountDownLatch threeExecutions = new CountDownLatch(3);
         ScheduledFuture<?> future = scheduler.scheduleAtFixedRate(() -> {
-            Integer value = executions.incrementAndGet();
+            executions.incrementAndGet();
             threeExecutions.countDown();
         }, 0, 20, TimeUnit.MILLISECONDS);
 
@@ -70,17 +70,17 @@ class ScheduledExecutorTest {
     }
 
     /**
-     * Level 3 —— 固定延迟调度：理解 scheduleWithFixedDelay 会在“上一次执行完成后”
+     * scheduleWithFixedDelay 会在“上一次执行完成后”
      * 再等待指定延迟，适合轮询、清理等不希望任务追赶进度的场景。
      */
     @Test
-    void level3WaitsAfterCompletionBeforeNextRun() throws Exception {
+    void waitsAfterCompletionBeforeNextRun() throws Exception {
         ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
         List<Long> startTimes = new CopyOnWriteArrayList<>();
         CountDownLatch threeExecutions = new CountDownLatch(3);
         ScheduledFuture<?> future = scheduler.scheduleWithFixedDelay(() -> {
             startTimes.add(System.nanoTime());
-            sleepIgnoringInterrupt(30);
+            simulateWork(30);
             threeExecutions.countDown();
         }, 0, 30, TimeUnit.MILLISECONDS);
 
@@ -98,11 +98,11 @@ class ScheduledExecutorTest {
     }
 
     /**
-     * Level 4 —— 任务控制与生命周期：学会用 ScheduledFuture 取消尚未执行的任务，
+     * ScheduledFuture 取消尚未执行的任务，
      * 理解 cancel(false) 不会中断已经开始的任务，并使用 awaitTermination 完成优雅关闭。
      */
     @Test
-    void level4CancelsTaskAndShutsDownGracefully() throws Exception {
+    void cancelsTaskAndShutsDownGracefully() throws Exception {
         ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
         AtomicInteger executions = new AtomicInteger();
         ScheduledFuture<?> future = scheduler.schedule(
@@ -117,11 +117,11 @@ class ScheduledExecutorTest {
     }
 
     /**
-     * Level 5 —— 异常陷阱：理解周期任务只要有一次抛出未捕获异常，后续执行就会被静默抑制；
+     * 理解周期任务只要有一次抛出未捕获异常，后续执行就会被静默抑制；
      * 应通过日志、监控或任务内部的异常边界保证故障可见，并按业务需要决定是否继续调度。
      */
     @Test
-    void level5PeriodicTaskStopsAfterUnhandledException() throws Exception {
+    void periodicTaskStopsAfterUnhandledException() throws Exception {
         ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
         AtomicInteger attempts = new AtomicInteger();
         ScheduledFuture<?> future = scheduler.scheduleAtFixedRate(() -> {
@@ -141,11 +141,11 @@ class ScheduledExecutorTest {
     }
 
     /**
-     * Level 6 —— Senior 级生产设计：调度线程只负责准时触发，把耗时业务提交到独立工作池，
+     * 调度线程只负责准时触发，把耗时业务提交到独立工作池，
      * 避免慢任务饿死其他定时任务；同时了解 ScheduledThreadPoolExecutor 的取消任务清理策略。
      */
     @Test
-    void level6SeparatesSchedulingFromLongRunningWork() throws Exception {
+    void separatesSchedulingFromLongRunningWork() throws Exception {
         ScheduledThreadPoolExecutor scheduler = new ScheduledThreadPoolExecutor(1);
         ExecutorService workers = Executors.newFixedThreadPool(1);
         CountDownLatch slowWorkStarted = new CountDownLatch(1);
@@ -155,7 +155,7 @@ class ScheduledExecutorTest {
         try {
             scheduler.execute(() -> workers.execute(() -> {
                 slowWorkStarted.countDown();
-                awaitIgnoringInterrupt(releaseSlowWork);
+                awaitLatch(releaseSlowWork);
             }));
             assertTrue(slowWorkStarted.await(1, TimeUnit.SECONDS));
             scheduler.execute(nextTriggerRan::countDown);
@@ -170,7 +170,7 @@ class ScheduledExecutorTest {
     }
 
     /**
-     * 学习点：cancel() 与 setRemoveOnCancelPolicy 的职责不同。
+     * cancel() 与 setRemoveOnCancelPolicy 的职责不同。
      *
      * cancel() 会立即将任务标记为已取消，使其不再执行；被取消的长延迟任务
      * 不会阻塞更早到期的新任务。setRemoveOnCancelPolicy(true) 则进一步确保
@@ -194,7 +194,7 @@ class ScheduledExecutorTest {
         }
     }
 
-    private static void sleepIgnoringInterrupt(long millis) {
+    private static void simulateWork(long millis) {
         try {
             Thread.sleep(millis);
         } catch (InterruptedException e) {
@@ -202,7 +202,7 @@ class ScheduledExecutorTest {
         }
     }
 
-    private static void awaitIgnoringInterrupt(CountDownLatch latch) {
+    private static void awaitLatch(CountDownLatch latch) {
         try {
             latch.await(2, TimeUnit.SECONDS);
         } catch (InterruptedException e) {

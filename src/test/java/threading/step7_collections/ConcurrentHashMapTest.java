@@ -7,13 +7,12 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ConcurrentHashMapTest {
 
-    /**
-     * 学习点：ConcurrentHashMap.computeIfAbsent() 对同一个 key 的初始化具备并发安全性。
-     */
     @Test
     void computeIfAbsentOnlyOncePerKey() throws Exception {
         ConcurrentHashMap<String, AtomicInteger> cache = new ConcurrentHashMap<>();
@@ -43,9 +42,6 @@ class ConcurrentHashMapTest {
         assertEquals(threads, cache.get("key").get());
     }
 
-    /**
-     * 学习点：putIfAbsent() 是并发 Map 中“没有才放入”的原子操作。
-     */
     @Test
     void putIfAbsent() {
         ConcurrentHashMap<String, String> map = new ConcurrentHashMap<>();

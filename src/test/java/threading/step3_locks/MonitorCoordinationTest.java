@@ -7,7 +7,8 @@ import java.util.Queue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MonitorCoordinationTest {
 
@@ -33,9 +34,7 @@ class MonitorCoordinationTest {
         }
     }
 
-    /**
-     * 学习点：wait()/notifyAll() 必须配合 synchronized 使用，等待条件要放在 while 循环里反复检查。
-     */
+    // wait()/notifyAll() 必须配合 synchronized 使用，等待条件要放在 while 循环里反复检查。
     @Test
     void producerConsumerWithWaitNotify() throws Exception {
         BoundedBuffer buffer = new BoundedBuffer();

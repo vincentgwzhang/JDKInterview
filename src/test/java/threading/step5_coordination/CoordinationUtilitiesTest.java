@@ -7,15 +7,14 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CoordinationUtilitiesTest {
 
-    /**
-     * 学习点：CountDownLatch 用于等待一组线程完成，一次性倒计数到 0 后 await() 放行。
-     */
     @Test
     void countDownLatchWaitsForWorkers() throws Exception {
         int workers = 3;
@@ -33,9 +32,6 @@ class CoordinationUtilitiesTest {
         assertEquals(3, finished.get());
     }
 
-    /**
-     * 学习点：CyclicBarrier 让固定数量的线程在同一个屏障点集合，全部到达后一起继续执行。
-     */
     @Test
     void cyclicBarrierPartiesMeet() throws Exception {
         // await(timeout) 可能抛 TimeoutException
@@ -52,7 +48,7 @@ class CoordinationUtilitiesTest {
                         allPassed.countDown();
                     }
                 } catch (InterruptedException | BrokenBarrierException
-                        | java.util.concurrent.TimeoutException e) {
+                        | TimeoutException e) {
                     Thread.currentThread().interrupt();
                 }
             }).start();
@@ -60,9 +56,6 @@ class CoordinationUtilitiesTest {
         assertTrue(allPassed.await(3, TimeUnit.SECONDS));
     }
 
-    /**
-     * 学习点：Semaphore 通过许可证数量限制同时进入临界区的线程数。
-     */
     @Test
     void semaphoreLimitsConcurrency() throws Exception {
         int permits = 2;

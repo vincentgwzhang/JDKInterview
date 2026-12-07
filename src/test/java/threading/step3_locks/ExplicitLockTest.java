@@ -7,7 +7,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ExplicitLockTest {
 
@@ -46,9 +48,6 @@ class ExplicitLockTest {
         }
     }
 
-    /**
-     * 学习点：ReentrantLock 可以配合多个 Condition 精准区分等待队列，实现生产者/消费者协作。
-     */
     @Test
     void reentrantLockWithTwoConditions() throws Exception {
         OneSlotBuffer buffer = new OneSlotBuffer();
@@ -67,9 +66,6 @@ class ExplicitLockTest {
         assertTrue(ok.await(2, TimeUnit.SECONDS));
     }
 
-    /**
-     * 学习点：tryLock(timeout) 在拿不到锁时限时返回，避免线程无限期阻塞。
-     */
     @Test
     void tryLockWithTimeout() throws Exception {
         ReentrantLock lock = new ReentrantLock();

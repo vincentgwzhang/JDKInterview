@@ -7,13 +7,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicStampedReference;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AtomicOperationsTest {
 
-    /**
-     * 学习点：AtomicInteger 基于 CAS 实现无锁线程安全递增，适合高并发计数。
-     */
     @Test
     void atomicIncrementUnderContention() throws Exception {
         AtomicInteger counter = new AtomicInteger();
@@ -41,9 +40,6 @@ class AtomicOperationsTest {
         assertEquals(threads * perThread, counter.get());
     }
 
-    /**
-     * 学习点：compareAndSet() 只有在当前值等于期望值时才更新，是 CAS 的核心语义。
-     */
     @Test
     void compareAndSet() {
         AtomicInteger ai = new AtomicInteger(10);
@@ -52,9 +48,6 @@ class AtomicOperationsTest {
         assertEquals(20, ai.get());
     }
 
-    /**
-     * 学习点：AtomicStampedReference 通过版本戳识别值从 A 到 B 再回到 A 的 ABA 问题。
-     */
     @Test
     void stampedReferenceDetectsAba() {
         AtomicStampedReference<String> ref = new AtomicStampedReference<>("A", 0);

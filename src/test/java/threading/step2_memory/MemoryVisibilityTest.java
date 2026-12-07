@@ -5,7 +5,8 @@ import org.junit.jupiter.api.Test;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MemoryVisibilityTest {
 
@@ -30,9 +31,6 @@ class MemoryVisibilityTest {
         }
     }
 
-    /**
-     * 学习点：synchronized 同时提供互斥和可见性，能保证复合操作 count++ 的原子性。
-     */
     @Test
     void synchronizedMakesIncrementAtomic() throws Exception {
         Counter counter = new Counter();
@@ -60,9 +58,6 @@ class MemoryVisibilityTest {
         assertEquals(threads * perThread, counter.getCount());
     }
 
-    /**
-     * 学习点：volatile 保证变量写入对其他线程可见，适合做简单的停止标志。
-     */
     @Test
     void volatilePublishesFlag() throws Exception {
         Counter counter = new Counter();
@@ -80,9 +75,7 @@ class MemoryVisibilityTest {
         reader.join(1000);
     }
 
-    /**
-     * 学习点：volatile 写之前的普通写，对随后观察到该 volatile 值的线程可见。
-     */
+    // volatile 写之前的普通写，对随后观察到该 volatile 值的线程可见。
     @Test
     void volatilePublishesEarlierWrites() throws Exception {
         class PublishedState {

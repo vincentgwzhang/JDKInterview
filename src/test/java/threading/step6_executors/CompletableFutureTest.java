@@ -6,7 +6,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * CompletableFuture 和 Future 的区别：
@@ -18,9 +19,6 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class CompletableFutureTest {
 
-    /**
-     * 学习点：thenApply() 对上一步结果做同步转换，并把转换结果传给下一个阶段。
-     */
     @Test
     void thenApplyChainsResult() throws Exception {
         CompletableFuture<String> future = CompletableFuture
@@ -29,9 +27,6 @@ class CompletableFutureTest {
         assertEquals("hello world", future.get(2, TimeUnit.SECONDS));
     }
 
-    /**
-     * 学习点：thenCompose() 用于串联返回 CompletableFuture 的异步步骤，避免嵌套 Future。
-     */
     @Test
     void thenComposeFlattensNestedFuture() throws Exception {
         CompletableFuture<Integer> future = CompletableFuture
@@ -40,9 +35,6 @@ class CompletableFutureTest {
         assertEquals(4, future.get(2, TimeUnit.SECONDS));
     }
 
-    /**
-     * 学习点：allOf() 等待多个 CompletableFuture 全部完成，但结果需要从原 Future 中分别获取。
-     */
     @Test
     void allOfWaitsForAll() throws Exception {
         CompletableFuture<String> a = CompletableFuture.supplyAsync(() -> "A");
@@ -52,9 +44,6 @@ class CompletableFutureTest {
         assertEquals("AB", a.get() + b.get());
     }
 
-    /**
-     * 学习点：exceptionally() 可以为异步阶段的异常提供兜底结果。
-     */
     @Test
     void exceptionallyHandlesFailure() {
         CompletableFuture<Integer> future = CompletableFuture
@@ -65,9 +54,6 @@ class CompletableFutureTest {
         assertEquals(-1, future.join());
     }
 
-    /**
-     * 学习点：supplyAsync() 可以指定自定义 Executor，控制异步任务运行在哪个线程池。
-     */
     @Test
     void customExecutor() throws Exception {
         try (var pool = Executors.newFixedThreadPool(1)) {
