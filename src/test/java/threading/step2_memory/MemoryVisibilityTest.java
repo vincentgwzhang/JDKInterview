@@ -1,4 +1,4 @@
-package threading.memory;
+package threading.step2_memory;
 
 import org.junit.jupiter.api.Test;
 
@@ -77,6 +77,32 @@ class MemoryVisibilityTest {
         Thread.sleep(20);
         counter.shutdown();
         assertTrue(seen.await(2, TimeUnit.SECONDS));
+        reader.join(1000);
+    }
+
+    /**
+     * 学习点：volatile 写之前的普通写，对随后观察到该 volatile 值的线程可见。
+     */
+    @Test
+    void volatilePublishesEarlierWrites() throws Exception {
+        class PublishedState {
+            int value;
+            volatile boolean ready;
+        }
+        PublishedState state = new PublishedState();
+        CountDownLatch observed = new CountDownLatch(1);
+        Thread reader = new Thread(() -> {
+            while (!state.ready) {
+                Thread.onSpinWait();
+            }
+            assertEquals(42, state.value);
+            observed.countDown();
+        });
+
+        reader.start();
+        state.value = 42;
+        state.ready = true;
+        assertTrue(observed.await(2, TimeUnit.SECONDS));
         reader.join(1000);
     }
 }

@@ -1,4 +1,4 @@
-package threading.executors;
+package threading.step6_executors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;

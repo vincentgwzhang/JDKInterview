@@ -1,4 +1,4 @@
-package threading.collections;
+package threading.step7_collections;
 
 import org.junit.jupiter.api.Test;
 

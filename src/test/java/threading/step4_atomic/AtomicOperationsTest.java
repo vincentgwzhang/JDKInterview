@@ -1,4 +1,4 @@
-package threading.atomic;
+package threading.step4_atomic;
 
 import org.junit.jupiter.api.Test;
 

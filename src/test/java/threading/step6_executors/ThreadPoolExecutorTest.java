@@ -1,4 +1,4 @@
-package threading.executors;
+package threading.step6_executors;
 
 import org.junit.jupiter.api.Test;
 
@@ -44,16 +44,19 @@ class ThreadPoolExecutorTest {
                 1, 1,
                 0L, TimeUnit.MILLISECONDS,
                 new SynchronousQueue<>())) {
-            pool.execute(() -> {
-                workerStarted.countDown();
-                awaitQuietly(releaseWorker);
-            });
-            assertTrue(workerStarted.await(2, TimeUnit.SECONDS));
-            assertThrows(RejectedExecutionException.class,
-                    () -> pool.execute(() -> {
-                    }));
-        } finally {
-            releaseWorker.countDown();
+            try {
+                pool.execute(() -> {
+                    workerStarted.countDown();
+                    awaitQuietly(releaseWorker);
+                });
+                assertTrue(workerStarted.await(2, TimeUnit.SECONDS));
+                assertThrows(RejectedExecutionException.class,
+                        () -> pool.execute(() -> {
+                        }));
+            } finally {
+                // AutoCloseable.close() 会等待任务结束，所以必须先释放工作线程。
+                releaseWorker.countDown();
+            }
         }
     }
 

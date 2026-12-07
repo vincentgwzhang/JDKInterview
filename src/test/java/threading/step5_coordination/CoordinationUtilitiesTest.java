@@ -1,4 +1,4 @@
-package threading.coordination;
+package threading.step5_coordination;
 
 import org.junit.jupiter.api.Test;
 
@@ -24,12 +24,12 @@ class CoordinationUtilitiesTest {
 
         for (int i = 0; i < workers; i++) {
             new Thread(() -> {
+                finished.incrementAndGet();
                 latch.countDown();
             }).start();
         }
         assertTrue(latch.await(2, TimeUnit.SECONDS));
         assertEquals(0, latch.getCount());
-        finished.set(workers);
         assertEquals(3, finished.get());
     }
 
@@ -73,16 +73,20 @@ class CoordinationUtilitiesTest {
 
         for (int i = 0; i < 4; i++) {
             new Thread(() -> {
+                boolean acquired = false;
                 try {
                     semaphore.acquire();
+                    acquired = true;
                     int c = concurrent.incrementAndGet();
                     maxSeen.updateAndGet(prev -> Math.max(prev, c));
                     Thread.sleep(30);
                     concurrent.decrementAndGet();
-                    semaphore.release();
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 } finally {
+                    if (acquired) {
+                        semaphore.release();
+                    }
                     done.countDown();
                 }
             }).start();

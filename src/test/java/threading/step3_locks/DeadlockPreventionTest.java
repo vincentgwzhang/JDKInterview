@@ -1,4 +1,4 @@
-package threading.locks;
+package threading.step3_locks;
 
 import org.junit.jupiter.api.Test;
 
