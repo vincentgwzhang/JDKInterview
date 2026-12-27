@@ -1,12 +1,14 @@
 package jdk19;
 
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 class VirtualThreadsTest {
 
@@ -25,8 +27,9 @@ class VirtualThreadsTest {
 
     @Test
     void startVirtualThread() throws Exception {
-        var ref = new java.util.concurrent.atomic.AtomicReference<String>();
-        Thread t = Thread.startVirtualThread(() -> ref.set(Thread.currentThread().isVirtual() ? "virtual" : "platform"));
+        AtomicReference<String> ref = new AtomicReference<>();
+        Thread t = Thread
+                .startVirtualThread(() -> ref.set(Thread.currentThread().isVirtual() ? "virtual" : "platform"));
         t.join();
         assertEquals("virtual", ref.get());
     }

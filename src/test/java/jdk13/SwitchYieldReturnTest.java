@@ -6,17 +6,23 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SwitchYieldReturnTest {
 
-    /*
+    /**
      * yield vs return 面试点：
-     *
-     * 1. yield 只用于 switch 表达式内部，作用是“给这个 switch 表达式产出一个值”。
-     *    yield 结束的是当前 switch 分支，不会结束外围方法。
-     *
-     * 2. return 是方法级别的控制流，作用是“直接结束整个方法并返回”。
-     *
-     * 3. 所以：
-     *    - yield 后，switch 表达式结束，方法后面的代码还会继续执行。
-     *    - return 后，整个方法结束，方法后面的代码不会执行。
+     * <ol>
+     * <li>yield 只用于 switch 表达式内部，作用是“给这个 switch 表达式产出一个值”。
+     * yield 结束的是当前 switch 分支，不会结束外围方法。
+     * </li>
+     * <li>return 是方法级别的控制流，作用是“直接结束整个方法并返回”。
+     * </li>
+     * <li>所以：
+     * </li>
+     * </ol>
+     * <ul>
+     * <li>yield 后，switch 表达式结束，方法后面的代码还会继续执行。
+     * </li>
+     * <li>return 后，整个方法结束，方法后面的代码不会执行。
+     * </li>
+     * </ul>
      */
     @Test
     void yieldOnlyProducesSwitchExpressionValue() {

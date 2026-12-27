@@ -67,10 +67,9 @@ class ListOperationsTest {
 
     /**
      * 发现修改立即抛异常
-     *
-     * 创建迭代器时：expectedModCount = modCount = 3
-     * 调用 list.remove() 后：modCount 变为 4
-     * 下次调用 next() 时：expectedModCount(3) ≠ modCount(4) → 抛异常
+     * <p>创建迭代器时：expectedModCount = modCount = 3
+     * <br>调用 list.remove() 后：modCount 变为 4
+     * <br>下次调用 next() 时：expectedModCount(3) ≠ modCount(4) → 抛异常
      */
     @Test
     void failFastExample() {

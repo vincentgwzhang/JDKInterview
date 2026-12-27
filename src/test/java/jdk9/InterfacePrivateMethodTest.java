@@ -20,7 +20,7 @@ class InterfacePrivateMethodTest {
          *
          * 1. static 方法属于接口本身，不属于实现类实例。
          * 2. 即使在同一个 interface 的 default 方法里，也应该用接口名调用：
-         *    Parser.defaultRadix()
+         * Parser.defaultRadix()
          * 3. 不能把它当成实例方法来理解；实现类不会“继承”这个 static 方法。
          */
         default int radix() {
@@ -38,13 +38,15 @@ class InterfacePrivateMethodTest {
 
     @Test
     void defaultMethodUsesPrivateHelpers() {
-        Parser parser = new Parser() {};
+        Parser parser = new Parser() {
+        };
         assertEquals(42, parser.parse("  42 "));
     }
 
     @Test
     void defaultMethodCallsInterfaceStaticMethodByInterfaceName() {
-        Parser parser = new Parser() {};
+        Parser parser = new Parser() {
+        };
 
         assertEquals(10, parser.radix());
         assertEquals(10, Parser.defaultRadix());

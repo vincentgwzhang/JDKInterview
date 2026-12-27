@@ -10,11 +10,9 @@ import java.util.Queue;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- *
  * put / take → 死等，不达目的不罢休
- * offer(time) / poll(time) → 限时等，超时认输
- * offer() / poll() → 不等，立即返回结果
- *
+ * <br>offer(time) / poll(time) → 限时等，超时认输
+ * <br>offer() / poll() → 不等，立即返回结果
  */
 class QueueAndDequeTest {
 

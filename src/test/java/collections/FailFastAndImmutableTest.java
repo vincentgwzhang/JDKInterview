@@ -40,9 +40,7 @@ class FailFastAndImmutableTest {
     }
 
     /**
-     * 
      * Map.of 函数是不接受 null key 和 null value 的
-     * 
      */
     @Test
     void mapOfRejectsNullKey() {
@@ -51,7 +49,6 @@ class FailFastAndImmutableTest {
 
     /**
      * 但跟 HashMap 接受 null key 和 null value 无关
-     * 
      */
     @Test
     void mapInit() {

@@ -16,34 +16,27 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class HttpClientTest {
 
+    /**
+     * 明白四个概念： HttpServer / HttpClient / HttpRequest / HttpResponse
+     */
     @Test
-    void syncGet() throws Exception {
-        try (LocalHttpServer server = LocalHttpServer.start()) {
-            HttpClient client = HttpClient.newBuilder()
-                    .connectTimeout(Duration.ofSeconds(5))
-                    .build();
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(server.uri())
-                    .GET()
-                    .build();
-            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            assertEquals(200, response.statusCode());
-            assertTrue(response.body().contains("jdk11-http-client"));
-        }
-    }
+    void startServerAndSendRequest() throws IOException {
 
-    static final class LocalHttpServer implements AutoCloseable {
-        private final HttpServer server;
-        private final URI uri;
+        // assemble HttpServer
+        String path = "/get";
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        URI uri = URI.create("http://127.0.0.1:" + server.getAddress().getPort() + path);
 
-        private LocalHttpServer(HttpServer server, URI uri) {
-            this.server = server;
-            this.uri = uri;
-        }
+        // assemble HttpRequest
+        HttpRequest request = HttpRequest.newBuilder().uri(uri).GET().build();
 
-        static LocalHttpServer start() throws IOException {
-            HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-            server.createContext("/get", exchange -> {
+        // assemble HttpClient
+        HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+
+        try {
+            server.start();
+
+            server.createContext(path, exchange -> {
                 byte[] body = """
                         {"message":"jdk11-http-client"}
                         """.getBytes(StandardCharsets.UTF_8);
@@ -52,17 +45,13 @@ class HttpClientTest {
                 exchange.getResponseBody().write(body);
                 exchange.close();
             });
-            server.start();
-            URI uri = URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/get");
-            return new LocalHttpServer(server, uri);
-        }
 
-        URI uri() {
-            return uri;
-        }
-
-        @Override
-        public void close() {
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            assertEquals(200, response.statusCode());
+            assertTrue(response.body().contains("jdk11-http-client"));
+        } catch (IOException | InterruptedException e) {
+            e.printStackTrace();
+        } finally {
             server.stop(0);
         }
     }

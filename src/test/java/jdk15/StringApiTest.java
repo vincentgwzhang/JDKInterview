@@ -6,12 +6,16 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class StringApiTest {
 
-    /*
+    /**
      * stripIndent() 面试点：
-     *
-     * 1. 它是 JDK 15 的 String API，不属于 JDK 12。
-     * 2. 主要目的：移除多行字符串的“公共缩进”。
-     * 3. 它不是把每一行左侧空格全部删光；它只删除所有非空行共同拥有的最小缩进。
+     * <ol>
+     * <li>它是 JDK 15 的 String API，不属于 JDK 12。
+     * </li>
+     * <li>主要目的：移除多行字符串的“公共缩进”。
+     * </li>
+     * <li>它不是把每一行左侧空格全部删光；它只删除所有非空行共同拥有的最小缩进。
+     * </li>
+     * </ol>
      */
     @Test
     void stripIndentRemovesCommonIndent() {

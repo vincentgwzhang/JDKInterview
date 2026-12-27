@@ -171,13 +171,11 @@ class ScheduledExecutorTest {
 
     /**
      * cancel() 与 setRemoveOnCancelPolicy 的职责不同。
-     *
-     * cancel() 会立即将任务标记为已取消，使其不再执行；被取消的长延迟任务
+     * <p>cancel() 会立即将任务标记为已取消，使其不再执行；被取消的长延迟任务
      * 不会阻塞更早到期的新任务。setRemoveOnCancelPolicy(true) 则进一步确保
      * 被取消的任务对象立即从调度队列中移除，避免大量无效任务滞留导致队列
      * 膨胀和额外内存占用。
-     *
-     * 简单来说：cancel() 解决“是否执行”的正确性问题，
+     * <p>简单来说：cancel() 解决“是否执行”的正确性问题，
      * removeOnCancelPolicy 解决“是否立即清理”的资源管理问题。
      */
     @Test

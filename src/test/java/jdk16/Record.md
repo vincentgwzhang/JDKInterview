@@ -1,4 +1,4 @@
-Java `record` 是面试和认证考试(比如 OCP)中的高频考点,下面整理一些常见的坑和考点:
+Java `record` 是面试和认证考试(比如 OCP)中的高频考点。它在 JDK 14、15 中是预览特性，从 **JDK 16** 起正式可用。record 适合表达“透明的数据载体”，但它并不是 JavaBean 的简写。
 
 **1. 隐式生成的成员**
 
@@ -21,14 +21,16 @@ p.name();  // 不是 p.getName()
 
 **3. 字段隐式是 final 的**
 record 的所有字段都是 `private final`,意味着:
-- 一旦创建就不可变
-- 不能在 record 内部有 setter,也不能在方法体里给字段重新赋值
+- component 引用一旦赋值就不能再指向别处
+- 可以声明一个名字像 setter 的普通方法，但它不能给 component 字段重新赋值，因此不具备传统 setter 的语义
 
 ```java
 public record Point(int x, int y) {
     public void setX(int x) { this.x = x; } // 编译错误!x 是 final
 }
 ```
+
+这里保证的是**浅不可变**，不是深不可变。如果 component 是 `List`、数组等可变对象，其内部内容仍可能被修改。需要真正隔离可变状态时，应在构造器中做防御性拷贝（例如 `List.copyOf`），必要时 accessor 返回副本。
 
 **4. Compact Constructor(紧凑构造器)**
 这是一个高频考点——可以省略参数列表,直接在构造器里做校验或修改参数:
@@ -99,6 +101,8 @@ Student()
 - **唯一性:** 每个 record 有且只有一个 Canonical Constructor。
 - **签名约束:** 它的参数类型、数量及顺序由 Record Header 决定。
 - **委托约束:** 所有 Non-canonical Constructors 必须直接或间接委托给它。
+- **可见性约束:** 显式声明的 Canonical Constructor 不能比 record 本身具有更严格的访问权限。
+- **参数约束:** 普通形式的 Canonical Constructor 的参数名称、类型和顺序必须与 Record Header 对应；它不能显式调用其他构造器。
 
 严格来说,不应该把 Canonical Constructor 称为 Default Constructor。Default Constructor 是 Java 中的专有术语,指普通类没有声明任何构造器时,由编译器隐式提供的无参构造器。
 
@@ -149,7 +153,7 @@ public record Box<T>(T value) {}
 ```
 
 **11. record 与模式匹配(Record Patterns)**
-这是 Java 21 引入的正式特性,和 `switch` 结合非常常考:
+这是 **Java 21** 引入的正式特性（不是 JDK 16 record 本身的一部分）,和 `switch` 结合非常常考:
 
 ```java
 record Point(int x, int y) {}
@@ -240,6 +244,58 @@ static void test(Object obj) {
 **12. 序列化相关**
 record 实现了 `Serializable` 时,序列化机制会用 canonical constructor 来反序列化,而不是走传统的字段直接赋值方式——这个是相对冷门但偶尔会考的点。
 
+**13. record 只是浅不可变**
+
+`private final` 只固定 component 字段保存的值；如果保存的是可变对象引用，对象本身仍可变：
+
+```java
+record Team(List<String> members) {}
+
+List<String> source = new ArrayList<>();
+Team team = new Team(source);
+source.add("Alice");            // team.members() 也能看到 Alice
+```
+
+常见修复方式是在 compact constructor 中写 `members = List.copyOf(members)`。数组则通常需要在构造和读取时分别复制，才能避免两端泄漏内部状态。
+
+**14. 自动生成的 equals 对数组不是深比较**
+
+自动生成的 `equals()` 会逐个比较 component，引用类型遵循该类型自身的 `equals()`。数组没有按内容重写 `equals()`，所以两个内容相同但实例不同的数组，放进 record 后仍不相等。若业务要求按数组内容相等，需要防御性复制并自行重写 `equals()`/`hashCode()`，使用 `Arrays.equals`/`Arrays.hashCode`。
+
+**15. 嵌套 record 与捕获限制**
+
+- 成员 record（声明在类内部）隐式是 `static`，即使外部类不是 static。
+- 局部 record 也属于静态上下文，不能捕获外围方法的局部变量或外部实例字段。
+- 因而 record 不会像普通非 static 内部类那样偷偷保存外部类实例。
+
+**16. Record Component 上的注解会按 Target 传播**
+
+Record Component 是一种独立的声明位置，可使用 `ElementType.RECORD_COMPONENT`。如果一个注解的 `@Target` 同时允许 `FIELD`、`METHOD` 或 `PARAMETER`，编译器还会把它传播到对应的隐式字段、accessor 或 Canonical Constructor 参数。反射时可通过 `Class.getRecordComponents()` 读取 component 元数据。
+
+**17. 可变参数与泛型限制**
+
+最后一个 component 可以是 varargs：
+
+```java
+record Tags(String... values) {}
+```
+
+它本质仍是数组，因此同时具有“浅不可变”和“数组按引用相等”的陷阱。record 可以声明类型参数，但不能让 Canonical Constructor 自己再声明独立的类型参数。
+
+**18. 只能用编译失败验证的声明限制**
+
+以下代码都不合法，不能直接写进正常测试源码中；`RecordCaseStudy` 使用 Java Compiler API 动态编译片段来验证它们：
+
+- record 不能显式 `extends` 其他类，也不能声明为 `abstract`。
+- 除 Record Header 对应字段外，不能再声明实例字段。
+- Non-canonical Constructor 的第一条语句必须通过 `this(...)` 最终委托给 Canonical Constructor。
+- compact constructor 不能显式给 component 字段赋值。
+- component 名不能与 `Object` 中某些不可覆盖方法冲突，例如 `getClass`、`hashCode`、`toString`、`wait`、`notify`。
+
+**测试索引**
+
+对应的可执行示例位于 `RecordCaseStudy.java`。每个 `@Test` 名称直接描述它验证的规则；正常行为使用断言和反射验证，非法语法使用 Java Compiler API 验证“必须编译失败”。
+
 **总结高频排雷点**
 | 误区 | 正确认知 |
 |---|---|
@@ -250,5 +306,9 @@ record 实现了 `Serializable` 时,序列化机制会用 canonical constructor 
 | `Object` 形参不能匹配具体 record | 可以,Record Pattern 检查对象的运行时类型并解构组件 |
 | record 里能加实例字段 | 不行,只能加静态字段 |
 | record 不能实现接口 | 可以实现接口 |
+| record 一定深度不可变 | 不对，只是浅不可变；可变 component 需要防御性拷贝 |
+| 两个内容相同的数组 component 会使 record 相等 | 不一定，数组默认按引用比较 |
+| 成员 record 会捕获外部类实例 | 不会，成员 record 隐式为 static |
+| Record Pattern 从 JDK 16 就可用 | 不对，Record Pattern 在 JDK 21 正式发布 |
 
 如果你是在准备 OCP 认证考试,这些点(尤其是 accessor 命名、compact constructor、不能继承、隐式 final)几乎每次都会出现在题目里。

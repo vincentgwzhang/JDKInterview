@@ -28,12 +28,19 @@ class PreviewFeaturesAwarenessTest {
     @Test
     void virtualThreadsAvailableFrom21() throws InterruptedException {
         Thread.Builder builder = Thread.ofVirtual().name("vt-", 0);
-        Thread t = builder.unstarted(() -> {
-            IO.println("This thread was triggered");
+        Thread t1 = builder.unstarted(() -> {
+            assertEquals("vt-0", Thread.currentThread().getName());
         });
-        assertTrue(t.isVirtual());
 
-        t.start();
-        t.join();
+        Thread t2 = builder.unstarted(() -> {
+            assertEquals("vt-1", Thread.currentThread().getName());
+        });
+        assertTrue(t1.isVirtual());
+        assertTrue(t2.isVirtual());
+
+        t1.start();
+        t2.start();
+        t1.join();
+        t2.join();
     }
 }

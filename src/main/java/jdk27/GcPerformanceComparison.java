@@ -11,18 +11,26 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * 要记住的知识点：
- * 1, Xms 或者 Xmx 是说 heap 的内存大小
- * 2, heap = 年轻代 + 年老代 （ young generation + old generation）
- * 3, 年轻代 = Eden + From/To
- * 3, JVM 默认是以 2:1(NewRatio = 2), 也就是 Old generation size = heap size / 3 * 2,
+ * <ol>
+ * <li>Xms 或者 Xmx 是说 heap 的内存大小
+ * </li>
+ * <li>heap = 年轻代 + 年老代 （ young generation + old generation）
+ * </li>
+ * <li>年轻代 = Eden + From/To
+ * </li>
+ * <li>JVM 默认是以 2:1(NewRatio = 2), 也就是 Old generation size = heap size / 3 * 2,
  * young generation size = heap size / 3
- * 3, Young generation size 默认是以 8:1:1 分配的(SurvivorRatio = 8)，
+ * </li>
+ * <li>Young generation size 默认是以 8:1:1 分配的(SurvivorRatio = 8)，
  * Eden = Young generation size / 10 * 8,
  * From / To 各占 1/10
- * 4, 由于使用的是复制算法，所以要么 From 能用，要么 To 能用，所以
+ * </li>
+ * <li>由于使用的是复制算法，所以要么 From 能用，要么 To 能用，所以
  * committed = Eden + From, or Eden + To,
  * 到最后，committed size = Eden + From(to) + Old generation size,
  * 也就是说损失了 heap size / 3 / 10 那么大的内存
+ * </li>
+ * </ol>
  */
 public final class GcPerformanceComparison {
 
@@ -33,8 +41,9 @@ public final class GcPerformanceComparison {
     }
 
     /**
-     * 
-     * 
+     * 运行 GC 对比测试。以下命令使用 Serial GC。
+     *
+     * <pre>{@code
      * java \
      * --enable-preview \
      * -Xms6g \
@@ -49,8 +58,9 @@ public final class GcPerformanceComparison {
      * --survivor-percent=10 \
      * --live-set-mib=512 \
      * --batch-size=1000
-     * 
-     * @param args
+     * }</pre>
+     *
+     * @param args GC 测试的命令行参数
      */
     public static void main(String[] args) {
         Config config = Config.parse(args);
